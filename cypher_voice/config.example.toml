@@ -70,6 +70,13 @@ title = "OpenCode"
 # Requires opencode on PATH (npm i -g opencode-ai, or see opencode.ai).
 command = "opencode"
 args = ["acp"]
+# OpenCode picks the model and provider from its own setup, so any provider it
+# supports works here: DeepSeek, Anthropic (API key), OpenAI, OpenRouter,
+# Ollama, LM Studio and more. Sign in once with `opencode auth login`, or pass
+# the provider's key here, and choose the model in OpenCode's own config.
+# Provider list and key names: https://opencode.ai/docs/providers
+# Example (DeepSeek):
+# env = { DEEPSEEK_API_KEY = "your-key" }
 env = {}
 
 [agents.gemini]
