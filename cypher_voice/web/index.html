@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Cypher Voice</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <button id="back" class="icon hidden" aria-label="Back to sessions">&larr;</button>
+  <h1 id="title">Cypher Voice</h1>
+  <span id="conn" class="dot off" title="disconnected"></span>
+  <button id="speak-toggle" class="icon" aria-pressed="true" title="Speak replies aloud">&#128266;</button>
+  <button id="menu-btn" class="icon" aria-label="Menu">&#8942;</button>
+</header>
+
+<div id="menu" class="menu hidden">
+  <button id="pair-btn">Pair another device</button>
+  <button id="devices-btn">Paired devices</button>
+  <button id="logout-btn">Unpair this browser</button>
+  <div id="about" class="muted small"></div>
+</div>
+
+<main>
+  <section id="unpaired" class="view hidden">
+    <h2>Not paired</h2>
+    <p>This browser is not paired with the Cypher Voice server yet.</p>
+    <p>Open the one-time pairing link printed in the server's terminal (or scan its QR code),
+       or run <code>cypher-voice pair</code> on the computer to get a new link.</p>
+    <p id="pair-error" class="error"></p>
+  </section>
+
+  <section id="home" class="view hidden">
+    <div class="row between">
+      <h2>Sessions</h2>
+      <button id="new-btn" class="primary">+ New session</button>
+    </div>
+    <ul id="session-list" class="sessions"></ul>
+    <p id="empty" class="muted">No sessions yet. Start one, or tap the mic and say
+      "new session in <i>folder</i>".</p>
+  </section>
+
+  <section id="session" class="view hidden">
+    <div class="session-meta">
+      <span id="s-agent" class="badge"></span>
+      <span id="s-status" class="badge"></span>
+      <span id="s-skip" class="badge warn hidden">permissions skipped</span>
+      <div id="s-cwd" class="muted small mono"></div>
+    </div>
+    <div id="transcript" class="transcript" aria-live="polite"></div>
+    <div id="permissions"></div>
+    <div class="row gap">
+      <button id="cancel-btn">Cancel turn</button>
+      <button id="stop-btn" class="danger">Stop session</button>
+      <button id="replay-btn">Replay last reply</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <form id="composer" class="composer hidden" autocomplete="off">
+    <textarea id="text" rows="1" placeholder="Type a command or message"></textarea>
+    <button type="submit" class="primary" aria-label="Send">Send</button>
+    <button type="button" id="mic" class="mic" aria-label="Hold to talk">&#127897;</button>
+  </form>
+</footer>
+
+<dialog id="new-dialog">
+  <form method="dialog" id="new-form">
+    <h3>New session</h3>
+    <label>Agent <select id="nf-agent"></select></label>
+    <div class="label">Folder</div>
+    <div class="folder-picker">
+      <div class="row between"><span id="nf-path" class="mono small">Choose a folder</span>
+        <button type="button" id="nf-up" class="small-btn">Up</button></div>
+      <ul id="nf-dirs" class="dirs"></ul>
+    </div>
+    <label>Title (optional) <input id="nf-title" maxlength="80"></label>
+    <label>First message (optional) <textarea id="nf-prompt" rows="2"></textarea></label>
+    <label class="check warn-box hidden" id="nf-skip-wrap">
+      <input type="checkbox" id="nf-skip">
+      <span><b>Skip permission prompts.</b> The agent will be allowed to edit files and run commands
+        in this folder without asking you. Only for folders you can afford to lose.</span>
+    </label>
+    <p id="nf-error" class="error"></p>
+    <div class="row gap end">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button id="nf-create" class="primary" value="ok">Start</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pair-dialog">
+  <h3>Pair a device</h3>
+  <p class="small">Scan with the other device, or open the link there. One use, valid 10 minutes.
+    The other device must be able to reach this server's address.</p>
+  <div id="pair-qr" class="qr"></div>
+  <p id="pair-url" class="mono small break"></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="devices-dialog">
+  <h3>Paired devices</h3>
+  <ul id="devices-list" class="dirs"></ul>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+</body>
+</html>

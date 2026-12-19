@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cypher-voice"
+version = "0.1.0"
+description = "Self-hosted, voice-first remote for coding agents over the Agent Client Protocol (ACP)."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Cypher Voice contributors" }]
+dependencies = [
+  "aiohttp>=3.9,<4",
+  "segno>=1.5,<2",
+]
+
+[project.optional-dependencies]
+# Local speech-to-text (MIT). Pulls in ctranslate2 + PyAV; GPU is used only if CUDA is present.
+# av<19: PyAV 19 removed an argument faster-whisper 1.2.1 still passes to av.open().
+local-stt = ["faster-whisper>=1.0", "av<19"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+cypher-voice = "cypher_voice.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["cypher_voice*"]
+
+[tool.setuptools.package-data]
+cypher_voice = ["web/*", "config.example.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

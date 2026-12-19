@@ -1,0 +1,146 @@
+# Cypher Voice configuration
+#
+# `cypher-voice init` copies this file to <data dir>/config.toml
+# (default data dir: ~/.cypher-voice). Every key is optional; the values
+# below are the defaults unless marked "example".
+#
+# API keys: prefer `api_key_env = "NAME_OF_ENV_VAR"` so the key lives in your
+# environment, not in this file. `api_key = "..."` also works. Keys are only
+# used server-side and are never sent to the browser.
+
+default_agent = "claude"
+
+[server]
+# Loopback only by default. Binding to anything else requires the --lan flag
+# (see README, "Security").
+host = "127.0.0.1"
+port = 9741
+# Serve HTTPS directly (needed for the microphone on a phone over the LAN,
+# because browsers only allow the mic on https:// or localhost).
+# tls_cert = "/path/to/cert.pem"
+# tls_key  = "/path/to/key.pem"
+
+[workspace]
+# Sessions may only be created inside these folders (or their subfolders).
+roots = ["~"]
+
+[permissions]
+# When true, the New Session form offers a per-session "skip permission
+# prompts" checkbox (off by default, with a warning). Set false to remove the
+# option entirely. Prompts are always forwarded to you otherwise.
+allow_skip = true
+
+# ---------------------------------------------------------------------------
+# Agents. Each one is an ACP agent launched as a subprocess over stdio:
+#   command = executable (looked up on PATH), args = list, env = extra env vars.
+# The agent uses ITS OWN login (the CLI you installed and signed in to) or an
+# API key you put in `env`. Cypher Voice never reads or forwards credentials.
+# Add any other ACP agent the same way: https://agentclientprotocol.com
+# If your config file has any [agents.*] table, it REPLACES this built-in list:
+# only the agents you list can be started. Remove an agent by deleting it.
+# ---------------------------------------------------------------------------
+
+[agents.claude]
+title = "Claude Code"
+# Claude ACP adapter (Apache-2.0), runs via npx so nothing is installed globally.
+command = "npx"
+args = ["-y", "@agentclientprotocol/claude-agent-acp"]
+# Uses your own Claude Code sign-in, or an API key if you set one:
+# env = { ANTHROPIC_API_KEY = "sk-ant-..." }
+env = {}
+# Optional ACP session mode to switch to right after the session starts.
+# Useful when your agent's own settings auto-approve everything but you want
+# prompts on your phone. The ids come from the agent; a wrong id is reported
+# in the session with the list of valid ones.
+# mode = "default"
+
+[agents.codex]
+title = "Codex"
+command = "npx"
+args = ["-y", "@agentclientprotocol/codex-acp"]
+# Uses your `codex login`, or an API key:
+# env = { OPENAI_API_KEY = "sk-..." }
+env = {}
+# If the agent asks for authentication, call ACP `authenticate` with this
+# method id first (codex-acp: "api-key" uses OPENAI_API_KEY / CODEX_API_KEY).
+# auth_method = "api-key"
+
+[agents.opencode]
+title = "OpenCode"
+# Requires opencode on PATH (npm i -g opencode-ai, or see opencode.ai).
+command = "opencode"
+args = ["acp"]
+env = {}
+
+[agents.gemini]
+title = "Gemini CLI"
+# Requires gemini on PATH (npm i -g @google/gemini-cli), signed in once
+# interactively, or GEMINI_API_KEY set.
+command = "gemini"
+args = ["--acp"]
+env = {}
+
+# ---------------------------------------------------------------------------
+# Speech-to-text
+#   provider = "auto"    -> "local" if faster-whisper is installed, else "browser"
+#              "local"   -> faster-whisper on this machine (GPU if available, else CPU)
+#              "openai"  -> any OpenAI-compatible /audio/transcriptions endpoint
+#              "browser" -> the browser's own speech recognition (may send audio
+#                           to the browser vendor; not available in every browser)
+#              "none"    -> text input only
+# ---------------------------------------------------------------------------
+[stt]
+provider = "auto"
+
+[stt.local]
+model = "base"          # tiny | base | small | medium | large-v3 | ...
+device = "auto"         # auto | cpu | cuda   (auto falls back to CPU, never crashes)
+compute_type = "auto"   # auto -> float16 on GPU, int8 on CPU
+language = ""           # "" = auto-detect, or "en", "es", ...
+
+[stt.openai]
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+model = "whisper-1"
+
+# ---------------------------------------------------------------------------
+# Text-to-speech
+#   provider = "browser" -> the browser's speechSynthesis (zero install, default)
+#              "openai"  -> any OpenAI-compatible /audio/speech endpoint
+#              "command" -> any local program (e.g. Piper) that reads text on
+#                           stdin and writes an audio file
+#              "none"    -> no speech output
+# ---------------------------------------------------------------------------
+[tts]
+provider = "browser"
+max_chars = 1200        # long replies are trimmed before speaking
+
+[tts.openai]
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+model = "gpt-4o-mini-tts"
+voice = "alloy"
+format = "mp3"
+
+[tts.command]
+# Example: Piper (separate optional install; check its licence, current
+# releases are GPL-3.0, which is fine to run but is not bundled here).
+command = "piper"
+args = ["--model", "/path/to/en_US-lessac-medium.onnx", "--output_file", "{out}"]
+mime = "audio/wav"
+suffix = ".wav"
+
+# ---------------------------------------------------------------------------
+# Router: turns a spoken sentence into an action (new session / send / list /
+# stop / cancel). provider = "rules" needs no key. provider = "openai" uses any
+# OpenAI-compatible chat endpoint (OpenAI, OpenRouter, Ollama, LM Studio...)
+# and falls back to the rules on any error.
+# ---------------------------------------------------------------------------
+[router]
+provider = "rules"
+
+[router.openai]
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+model = "gpt-4o-mini"
+# Local example (Ollama):  base_url = "http://127.0.0.1:11434/v1", model = "llama3.2", api_key_env = ""

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+
+# Local state: tokens, paired devices, your config, scratch sessions
+.cypher-voice/
+.scratch/
+config.toml
+*.env
+.env
+auth.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
